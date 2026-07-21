@@ -7,7 +7,7 @@ data: AAAA-MM-DD
 
 # NNNN — Plano técnico
 
-> Gerado a partir de [`spec.md`](./spec.md). Segue a disciplina da skill `mega-breno`:
+> Gerado a partir de [`spec.md`](./spec.md). Segue a disciplina da skill `planejamento-sdd`:
 > ancore o "estado atual" no código real (`arquivo:linha`) e **não invente requisito**.
 
 ## 1. Estado atual

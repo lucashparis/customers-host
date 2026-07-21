@@ -2,7 +2,7 @@
 id: 0000
 titulo: Cadastro de cliente com CEP remoto (Module Federation)
 status: done
-autor: reufy
+autor: —
 data: 2026-07-20
 repo: customers-host
 repo_par: ../../../address-remote/specs/0000-cep-remote-field/spec.md

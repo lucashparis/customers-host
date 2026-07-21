@@ -13,7 +13,7 @@ não direto no código. O fluxo é leve e roda 100% dentro do Claude Code — se
 | Comando | Cria / atualiza | O que faz |
 |---|---|---|
 | `/spec <descrição>` | `specs/NNNN-slug/spec.md` | O **quê** e o **porquê**: contexto, requisitos (RF-n), critérios de aceite. Faz perguntas bloqueantes; não inventa requisito. |
-| `/plan <NNNN\|slug>` | `.../plan.md` | O **como**: estado atual ancorado em `arquivo:linha` (via skill `mega-breno`), abordagem, mudanças por arquivo, verificação. |
+| `/plan <NNNN\|slug>` | `.../plan.md` | O **como**: estado atual ancorado em `arquivo:linha` (via skill `planejamento-sdd`), abordagem, mudanças por arquivo, verificação. |
 | `/tasks <NNNN\|slug>` | `.../tasks.md` | Checklist executável derivado da spec + plano. |
 | `/implement <NNNN\|slug>` | código + marca progresso | Executa as tarefas em ordem, roda lint/build, fecha a spec como `done`. |
 

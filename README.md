@@ -4,7 +4,7 @@ Aplicação **host** da POC de microfrontends com **Module Federation 2.0**.
 É a tela de **cadastro de cliente** em **Next.js 15 (App Router) + shadcn/ui**.
 
 O campo de **CEP** desta tela **não existe no código deste repositório** — ele é baixado
-em tempo de execução do remote [`address-remote`](https://github.com/reufy/address-remote)
+em tempo de execução do remote `address-remote`
 (Vite 6 + React 19), que expõe o componente via Module Federation.
 
 ```
