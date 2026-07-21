@@ -2,38 +2,41 @@
 
 import * as React from 'react'
 import dynamic from 'next/dynamic'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { makeCustomerSchema, type CustomerFormValues } from '@/lib/customer-schema'
+import { maskPhone } from '@/lib/masks'
+import { UFS } from '@/lib/ufs'
 import type { Address } from '@/types/address-remote'
 
-const CepField = dynamic(
-  () => import('./remote-cep-field').then((m) => m.CepField),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="grid gap-1.5">
-        <div className="h-4 w-10 animate-pulse rounded bg-muted" />
-        <div className="h-10 w-full animate-pulse rounded-md bg-muted" />
-      </div>
-    ),
-  },
-)
+const CepField = dynamic(() => import('./remote-cep-field').then((m) => m.CepField), {
+  ssr: false,
+  loading: () => (
+    <div className="grid gap-1.5">
+      <div className="h-4 w-10 animate-pulse rounded bg-muted" />
+      <div className="h-10 w-full animate-pulse rounded-md bg-muted" />
+    </div>
+  ),
+})
 
-interface CustomerData {
-  nome: string
-  email: string
-  telefone: string
-  cep: string
-  logradouro: string
-  numero: string
-  complemento: string
-  bairro: string
-  cidade: string
-  estado: string
-}
-
-const initial: CustomerData = {
+export const emptyCustomer: CustomerFormValues = {
   nome: '',
   email: '',
   telefone: '',
@@ -46,163 +49,205 @@ const initial: CustomerData = {
   estado: '',
 }
 
-function maskPhone(value: string): string {
-  const d = value.replace(/\D/g, '').slice(0, 11)
-  if (d.length <= 2) return d
-  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`
-  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`
-  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
+interface CustomerFormProps {
+  defaultValues?: CustomerFormValues
+  existingEmails?: string[]
+  onSubmit: (values: CustomerFormValues) => void
+  onCancel?: () => void
+  submitLabel?: string
 }
 
-export function CustomerForm() {
-  const [data, setData] = React.useState<CustomerData>(initial)
-  const [submitted, setSubmitted] = React.useState<CustomerData | null>(null)
-  const numeroRef = React.useRef<HTMLInputElement>(null)
-
-  function set<K extends keyof CustomerData>(key: K, value: CustomerData[K]) {
-    setData((prev) => ({ ...prev, [key]: value }))
-  }
+export function CustomerForm({
+  defaultValues = emptyCustomer,
+  existingEmails = [],
+  onSubmit,
+  onCancel,
+  submitLabel = 'Salvar',
+}: CustomerFormProps) {
+  const schema = React.useMemo(() => makeCustomerSchema(existingEmails), [existingEmails])
+  const form = useForm<CustomerFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues,
+  })
 
   function handleAddressFound(addr: Address) {
-    setData((prev) => ({
-      ...prev,
-      cep: addr.cep,
-      logradouro: addr.logradouro,
-      bairro: addr.bairro,
-      cidade: addr.cidade,
-      estado: addr.estado,
-    }))
-    numeroRef.current?.focus()
-  }
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    setSubmitted(data)
+    form.setValue('cep', addr.cep, { shouldValidate: true })
+    form.setValue('logradouro', addr.logradouro)
+    form.setValue('bairro', addr.bairro, { shouldValidate: true })
+    form.setValue('cidade', addr.cidade, { shouldValidate: true })
+    form.setValue('estado', addr.estado, { shouldValidate: true })
+    form.setFocus('numero')
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Dados pessoais</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          <Field
-            label="Nome"
-            id="nome"
-            value={data.nome}
-            onChange={(v) => set('nome', v)}
-            autoComplete="name"
-            required
-          />
-          <Field
-            label="E-mail"
-            id="email"
-            type="email"
-            value={data.email}
-            onChange={(v) => set('email', v)}
-            autoComplete="email"
-            required
-          />
-          <Field
-            label="Telefone"
-            id="telefone"
-            inputMode="tel"
-            placeholder="(11) 90000-0000"
-            value={data.telefone}
-            onChange={(v) => set('telefone', maskPhone(v))}
-            autoComplete="tel"
-          />
-        </CardContent>
-      </Card>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
+        <FormField
+          control={form.control}
+          name="nome"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Nome *</FormLabel>
+              <FormControl>
+                <Input autoComplete="name" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>E-mail *</FormLabel>
+              <FormControl>
+                <Input type="email" autoComplete="email" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="telefone"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Telefone *</FormLabel>
+              <FormControl>
+                <Input
+                  inputMode="tel"
+                  placeholder="(11) 90000-0000"
+                  autoComplete="tel"
+                  {...field}
+                  onChange={(e) => field.onChange(maskPhone(e.target.value))}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Endereço</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          <CepField
-            value={data.cep}
-            onChange={(v) => set('cep', v)}
-            onAddressFound={handleAddressFound}
+        <FormField
+          control={form.control}
+          name="cep"
+          render={({ field }) => (
+            <FormItem>
+              <CepField
+                value={field.value}
+                onChange={field.onChange}
+                onAddressFound={handleAddressFound}
+              />
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
+          <FormField
+            control={form.control}
+            name="logradouro"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Logradouro</FormLabel>
+                <FormControl>
+                  <Input autoComplete="address-line1" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-
-          <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
-            <Field
-              label="Logradouro"
-              id="logradouro"
-              value={data.logradouro}
-              onChange={(v) => set('logradouro', v)}
-              autoComplete="address-line1"
-            />
-            <Field
-              label="Número"
-              id="numero"
-              inputMode="numeric"
-              ref={numeroRef}
-              value={data.numero}
-              onChange={(v) => set('numero', v)}
-            />
-          </div>
-
-          <Field
-            label="Complemento"
-            id="complemento"
-            value={data.complemento}
-            onChange={(v) => set('complemento', v)}
-            placeholder="Apto, bloco, sala..."
+          <FormField
+            control={form.control}
+            name="numero"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Número *</FormLabel>
+                <FormControl>
+                  <Input inputMode="numeric" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-          <Field
-            label="Bairro"
-            id="bairro"
-            value={data.bairro}
-            onChange={(v) => set('bairro', v)}
+        </div>
+
+        <FormField
+          control={form.control}
+          name="complemento"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Complemento</FormLabel>
+              <FormControl>
+                <Input placeholder="Apto, bloco, sala..." {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="bairro"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Bairro *</FormLabel>
+              <FormControl>
+                <Input {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
+          <FormField
+            control={form.control}
+            name="cidade"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Cidade *</FormLabel>
+                <FormControl>
+                  <Input {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
+          <FormField
+            control={form.control}
+            name="estado"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Estado *</FormLabel>
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="UF" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {UFS.map((uf) => (
+                      <SelectItem key={uf.value} value={uf.value}>
+                        {uf.value} — {uf.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
 
-          <div className="grid gap-4 sm:grid-cols-[1fr_100px]">
-            <Field
-              label="Cidade"
-              id="cidade"
-              value={data.cidade}
-              onChange={(v) => set('cidade', v)}
-            />
-            <Field
-              label="Estado"
-              id="estado"
-              maxLength={2}
-              value={data.estado}
-              onChange={(v) => set('estado', v.toUpperCase())}
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="flex items-center gap-3">
-        <Button type="submit">Cadastrar cliente</Button>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => {
-            setData(initial)
-            setSubmitted(null)
-          }}
-        >
-          Limpar
-        </Button>
-      </div>
-
-      {submitted && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Payload do cadastro</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <pre className="overflow-x-auto rounded-md border bg-muted p-4 text-xs">
-              {JSON.stringify(submitted, null, 2)}
-            </pre>
-          </CardContent>
-        </Card>
-      )}
-    </form>
+        <div className="flex items-center justify-end gap-3 pt-2">
+          {onCancel ? (
+            <Button type="button" variant="outline" onClick={onCancel}>
+              Cancelar
+            </Button>
+          ) : null}
+          <Button type="submit">{submitLabel}</Button>
+        </div>
+      </form>
+    </Form>
   )
 }

@@ -1,7 +1,7 @@
 ---
 id: 0001
 titulo: CRUD de clientes (listar, criar, editar, excluir) com store em memória
-status: approved
+status: done
 autor: —
 data: 2026-07-20
 repo: customers-host
@@ -45,15 +45,15 @@ persistindo em memória durante a sessão.
 - **RF-9 (Feedback)** — Criar, editar e excluir dão feedback ao usuário via toast (sonner).
 
 ## 4. Critérios de aceite
-- [ ] Com a base vazia, a `/` mostra o estado vazio e o botão de cadastrar.
-- [ ] "Novo cliente" → preencher dados válidos → salvar → o cliente aparece na `<Table>` e o Dialog fecha.
-- [ ] Editar um cliente → o Dialog abre pré-preenchido → alterar um campo → salvar → a linha reflete a mudança.
-- [ ] Excluir → o `<AlertDialog>` pede confirmação → confirmar remove a linha; cancelar mantém tudo.
-- [ ] Cadastrar ou editar com e-mail já usado por **outro** cliente → erro de validação, não salva.
-- [ ] Submeter com campo inválido (nome < 2, e-mail inválido, telefone < 10 díg, CEP ≠ 8 díg, Número/Bairro/Cidade vazios, Estado não selecionado) → erros inline, não salva.
-- [ ] Digitar um CEP válido no Dialog preenche logradouro/bairro/cidade/estado (remote continua funcionando).
-- [ ] Navegar para fora e voltar mantém os clientes; dar reload zera a lista.
-- [ ] `npm run lint` passa.
+- [x] Com a base vazia, a `/` mostra o estado vazio e o botão de cadastrar.
+- [x] "Novo cliente" → preencher dados válidos → salvar → o cliente aparece na `<Table>` e o Dialog fecha.
+- [x] Editar um cliente → o Dialog abre pré-preenchido → alterar um campo → salvar → a linha reflete a mudança.
+- [x] Excluir → o `<AlertDialog>` pede confirmação → confirmar remove a linha; cancelar mantém tudo.
+- [x] Cadastrar ou editar com e-mail já usado por **outro** cliente → erro de validação, não salva.
+- [x] Submeter com campo inválido (nome < 2, e-mail inválido, telefone < 10 díg, CEP ≠ 8 díg, Número/Bairro/Cidade vazios, Estado não selecionado) → erros inline, não salva.
+- [x] Digitar um CEP válido no Dialog preenche logradouro/bairro/cidade/estado (remote continua funcionando).
+- [x] Navegar para fora e voltar mantém os clientes; dar reload zera a lista.
+- [x] `npm run lint` passa.
 
 ## 5. Riscos & dependências
 - **Refactor do `CustomerForm` é a maior mudança:** hoje é standalone, dono do próprio estado e sem zod/RHF (usa `Field` puro, submete exibindo payload — [customer-form.tsx:57-81](../../components/customer-form.tsx#L57-L81)). Passa a ser controlado por props (valores iniciais + `onSubmit` externo + modos criar/editar) sobre shadcn `<Form>`. Risco de regressão no consumo do `CepField` remoto.
